@@ -6,6 +6,8 @@
   <title>Radar Premier League 6GW · FanTeam Elite Lab</title>
   <meta name="description" content="Compara el calendario de los clubes de Premier League durante las próximas seis jornadas para encontrar giros ofensivos y defensivos.">
   <link rel="stylesheet" href="src/premier-pages.css?v=1">
+  <link rel="stylesheet" href="src/matchday.css?v=1">
+  <meta name="theme-color" content="#103e33">
 </head>
 <body data-page="radar">
   <a class="skip-link" href="#mainContent">Saltar al contenido principal</a>
@@ -13,13 +15,13 @@
     <aside class="pl-sidebar">
       <a class="pl-brand" href="index.html#week" aria-label="Volver a FanTeam Elite Lab">
         <span class="pl-brand-mark" aria-hidden="true">FT</span>
-        <span class="pl-brand-copy"><small>Premier intelligence</small><strong>FanTeam <em>Elite</em> Lab</strong></span>
+        <span class="pl-brand-copy"><strong>FanTeam <em>Premier</em></strong></span>
       </a>
       <nav class="pl-nav" aria-label="Herramientas Premier League">
         <span class="pl-nav-label">Laboratorio</span>
-        <a href="index.html#week"><span class="pl-nav-icon" aria-hidden="true">←</span>Centro FanTeam</a>
+        <a href="index.html#week"><span class="pl-nav-icon" aria-hidden="true">←</span>Jornada</a>
         <a href="premier-radar.html" aria-current="page"><span class="pl-nav-icon" aria-hidden="true">6W</span>Radar PL</a>
-        <a href="premier-player-lab.html"><span class="pl-nav-icon" aria-hidden="true">VS</span>Player Lab</a>
+        <a href="premier-player-lab.html"><span class="pl-nav-icon" aria-hidden="true">VS</span>Comparador</a>
         <a href="index.html#fixtures"><span class="pl-nav-icon" aria-hidden="true">FX</span>Partidos</a>
         <a href="index.html#market"><span class="pl-nav-icon" aria-hidden="true">M</span>Mercado</a>
       </nav>
@@ -42,13 +44,12 @@
       <main class="pl-content" id="mainContent" tabindex="-1">
         <section class="pl-hero" aria-labelledby="radarTitle">
           <div class="pl-hero-copy">
-            <span class="pl-eyebrow">Premier League · visión de 6GW</span>
-            <h1 id="radarTitle">Encuentra el próximo giro de calendario</h1>
-            <p>Ordena los 20 clubes por oportunidad ofensiva y defensiva, revisa localía, dificultad y forma reciente, y salta directo a los jugadores de cada equipo.</p>
-            <div class="pl-hero-actions">
-              <button class="pl-button primary" id="copyRadarLink" type="button">Copiar vista</button>
-              <a class="pl-button" href="premier-player-lab.html">Comparar jugadores</a>
-            </div>
+            <h1 id="radarTitle">Calendario por club</h1>
+            <p>Compara a los 20 clubes. Un índice más alto indica un calendario más favorable.</p>
+          </div>
+          <div class="pl-hero-actions">
+            <button class="pl-button" id="copyRadarLink" type="button">Copiar vista</button>
+            <a class="pl-button primary" href="premier-player-lab.html">Comparar jugadores</a>
           </div>
         </section>
 
