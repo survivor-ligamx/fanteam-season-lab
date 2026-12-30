@@ -6,6 +6,15 @@
 
 El ejemplo abre la jornada 1. Las proyecciones externas incluidas se prepararon el 28 de julio de 2026. Sirven para explorar el modelo. Si quieres analizar otra jornada, carga archivos actualizados y comprueba las fechas de las fuentes.
 
+## Recorrido de un minuto
+
+1. En **Cara a cara**, cambia de **1 jornada** a **6 jornadas**. El marcador compara las dos mejores proyecciones de la selección, sin mezclar puntos de FanTeam con otras fuentes.
+2. Prueba **Pts / M**. Divide los puntos ponderados de hasta seis jornadas entre el precio en millones. El motor da más peso a los partidos cercanos.
+3. Pulsa una columna del gráfico para consultar rival, localía y puntos **de ese partido**. Al final de temporada solo se muestran jornadas disponibles.
+4. Busca otro jugador o club, añádelo y copia el enlace. Incluye la jornada y los jugadores, no tus archivos locales. **Once J1** es una simulación independiente de la primera jornada.
+
+[Comprobar el recorrido con Playwright](test/e2e/matchday.spec.mjs) · [Cálculo de proyecciones](src/fanteam-projection.js) · [Interfaz del comparador](src/player-lab/matchday.js)
+
 ## ¿Qué pasa si faltan jugadores?
 
 Player Lab podía abrir con normalidad y mostrar apenas 31 jugadores. El catálogo había pasado de `index.html` a [src/app/data.js](src/app/data.js), pero el comparador todavía leía la portada. Ahora lee el archivo de datos y avisa cuando usa el catálogo de respaldo.

@@ -1,3 +1,4 @@
+import { createMatchday, shirt } from './player-lab/matchday.js';
 import { createPlayerLabMatching } from './player-lab/matching.js';
 import { createPlayerLabMonteCarlo } from './player-lab/monte-carlo.js';
 import { createPlayerLabSnapshots } from './player-lab/snapshots.js';
@@ -55,6 +56,7 @@ async function startPremierPlayerLab() {
     probableUnmatchedRows: [],
     probableAmbiguousRows: [],
   };
+  const board = createMatchday({ state, metric, fixture, renderComparison, renderSearch, renderModelTables, esc });
   let probableExpiryTimer = null;
   const playerLabActions = {};
   const {
@@ -217,7 +219,7 @@ async function startPremierPlayerLab() {
 
   function renderSchedule(player) {
     const schedule = playerSchedule(player);
-    return schedule.map((row) => `<div class="player-fixture ${fixtureClass(row)}" title="GW${row.gw} · ${esc(row.oppName || row.opp)} · ${row.home ? "local" : "visita"} · ${esc(row.diff || "Medio")}">GW${row.gw}<br>${esc(row.opp)}</div>`).join("")
+    return schedule.map((row) => `<div class="player-fixture ${fixtureClass(row)}" title="GW${row.gw} · ${esc(row.oppName || row.opp)} · ${row.home ? "local" : "visita"} · ${esc(row.diff || "Medio")}">J${row.gw}<br>${esc(row.opp)}<span class="sr-only"> · ${esc(row.diff || 'Medio')} · ${row.home ? 'local' : 'visita'}</span></div>`).join("")
       || '<div class="pl-note">Sin partidos</div>';
   }
 
@@ -250,14 +252,17 @@ async function startPremierPlayerLab() {
         <div class="player-metric"><span>Draft GW · xP</span><strong title="Vínculo ${esc(draftMethod || "seguro")}; señal externa normalizada">${finiteLabel(draftPoints, "", 2)}</strong></div>`;
     const playerStatus = player.status
       ? player.status
-      : `Minutos esperados: ${expectedMinutes == null ? "—" : Math.round(expectedMinutes)} · balance FPL: ${transferLabel}`;
+      : `Minutos esperados: ${expectedMinutes == null ? "—" : Math.round(expectedMinutes)}${transferLabel === '—' ? '' : ' · balance FPL: ' + transferLabel}`;
     const status = esc([playerStatus, probableLabel].filter(Boolean).join(" · "));
+    const role = ({GK: 'Portero', DEF: 'Defensa', MID: 'Medio', FWD: 'Delantero'})[player.pos] || player.pos;
     return `<article class="pl-card compare-card" data-player-card="${player.id}">
       <div class="player-head">
-        <span class="club-badge club-${esc(player.club)}" aria-hidden="true">${esc(player.club)}</span>
-        <div class="player-name"><strong title="${esc(player.name)}">${esc(player.name)}</strong><span>${esc(player.pos)} · ${player.price.toFixed(1)}M · ${esc(priceSource(player))}</span></div>
+        ${shirt(player.club)}
+        <div class="player-name"><strong title="${esc(player.name)}">${esc(player.name)}</strong><span title="${esc(priceSource(player))}">${esc(role)} · ${player.price.toFixed(1)}M</span></div>
         <button class="icon-button" type="button" data-remove="${player.id}" aria-label="Quitar a ${esc(player.name)}">×</button>
       </div>
+      ${board.headline(player)}
+      <details class="md-stats"><summary>Estadísticas y referencias</summary>
       <div class="player-metrics">
         <div class="player-metric"><span>Precio</span><strong>${player.price.toFixed(1)}M</strong></div>
         <div class="player-metric"><span>Proy. GW</span><strong>${current.gw.toFixed(2)}</strong></div>
@@ -271,10 +276,11 @@ async function startPremierPlayerLab() {
         ${copilotCells}
         ${draftCells}
       </div>
+      </details>
       <div class="player-schedule">${renderSchedule(player)}</div>
       <div class="player-status">${status}</div>
       <div class="player-footer">
-        <button class="pl-button compact" type="button" data-shortlist="${player.id}">${inShortlist ? "Quitar shortlist" : "Guardar shortlist"}</button>
+        <button class="pl-button compact" type="button" data-shortlist="${player.id}">${inShortlist ? "Quitar de favoritos" : "Guardar favorito"}</button>
         <a class="pl-button compact" href="premier-radar.html?club=${esc(player.club)}&gw=${state.gameweek}">Radar ${esc(player.club)}</a>
       </div>
     </article>`;
@@ -289,7 +295,8 @@ async function startPremierPlayerLab() {
       : `${selectedPlayers.length} jugadores · proyección desde GW${state.gameweek}`;
     $("#compareGrid").innerHTML = selectedPlayers.length
       ? selectedPlayers.map(compareCard).join("")
-      : '<div class="pl-card empty-state"><strong>Comparación vacía</strong>Busca candidatos o recupéralos desde tu shortlist.</div>';
+      : '<div class="pl-card empty-state"><strong>Elige a tu primer jugador</strong>Busca por nombre, club o posición. También puedes recuperar tus favoritos.</div>';
+    board.draw(selectedPlayers);
   }
 
   function filteredPlayers() {
@@ -310,7 +317,8 @@ async function startPremierPlayerLab() {
         : sort === "gw" ? b.gw - a.gw
           : sort === "confidence" ? b.confidence - a.confidence
             : sort === "price" ? b.price - a.price
-              : b.h6 - a.h6;
+              : sort === "h3" ? b.h3 - a.h3
+                : b.h6 - a.h6;
       return difference || first.name.localeCompare(second.name, "es");
     });
     return rows;
@@ -603,12 +611,13 @@ async function startPremierPlayerLab() {
     return `<div class="search-result">
       <span class="club-badge club-${esc(player.club)}" aria-hidden="true">${esc(player.club)}</span>
       <div class="search-result-name"><strong>${esc(player.name)}</strong><small>${esc(player.pos)} · ${player.price.toFixed(1)}M · ${Math.round(player.confidence)}% conf.</small></div>
-      <div class="search-result-score"><strong>${current.h6.toFixed(2)}</strong><small>6GW</small><button class="pl-button compact" type="button" data-add="${player.id}" ${selected || state.selected.length >= 4 ? "disabled" : ""}>${selected ? "Añadido" : "Comparar"}</button></div>
+      <div class="search-result-score"><strong>${board.score(current)}</strong><button class="pl-button compact" type="button" aria-label="${selected ? 'Seleccionado' : 'Añadir'}: ${esc(player.name)}" data-add="${player.id}" ${selected || state.selected.length >= 4 ? "disabled" : ""}>${selected ? "Ya está" : "Añadir"}</button></div>
     </div>`;
   }
 
   function renderSearch() {
     const rows = filteredPlayers();
+    board.order(rows.length);
     $("#resultCount").textContent = String(rows.length);
     $("#searchResults").innerHTML = rows.length
       ? rows.slice(0, 60).map(searchResult).join("")
@@ -648,8 +657,7 @@ async function startPremierPlayerLab() {
 
   function syncURL() {
     const url = new URL(location.href);
-    if (state.selected.length) url.searchParams.set("players", state.selected.join(","));
-    else url.searchParams.delete("players");
+    url.searchParams.set("players", state.selected.join(","));
     url.searchParams.set("gw", String(state.gameweek));
     history.replaceState(null, "", url);
   }
@@ -676,6 +684,7 @@ async function startPremierPlayerLab() {
     }
     state.selected.push(numericId);
     renderAll();
+    board.reveal(numericId);
   }
 
   function removePlayer(id) {
@@ -691,7 +700,7 @@ async function startPremierPlayerLab() {
       : [...state.shortlist, numericId];
     state.shortlist = Data.saveShortlist(state.shortlist);
     renderAll();
-    toast(forceRemove || exists ? "Jugador eliminado de la shortlist" : "Jugador guardado en la shortlist");
+    toast(forceRemove || exists ? "Jugador eliminado de favoritos" : "Jugador guardado en favoritos");
   }
 
   function defaultSelection(params) {
@@ -699,6 +708,7 @@ async function startPremierPlayerLab() {
       .split(",")
       .map(Number)
       .filter((id) => state.byId.has(id));
+    if (params.has('players') && !params.get('players')) return [];
     if (requested.length) return [...new Set(requested)].slice(0, 4);
     const requestedClub = Data.resolveClubCode(params.get("club"));
     if (requestedClub) {
@@ -709,7 +719,7 @@ async function startPremierPlayerLab() {
         .map((player) => player.id);
       if (clubPlayers.length) return clubPlayers;
     }
-    const preferred = [4700673, 4700637, 4700753, 4700702]
+    const preferred = [4700673, 4700834]
       .filter((id) => state.byId.has(id));
     if (preferred.length >= 2) return preferred.slice(0, 3);
     return state.players
@@ -732,7 +742,7 @@ async function startPremierPlayerLab() {
     const gameweeks = [...new Set([...fixtureGameweeks, ...copilotGameweeks, ...draftGameweeks])]
       .sort((first, second) => first - second);
     const select = $("#labGw");
-    select.innerHTML = gameweeks.map((gameweek) => `<option value="${gameweek}">GW${gameweek}</option>`).join("");
+    select.innerHTML = gameweeks.map((gameweek) => `<option value="${gameweek}">Jornada ${gameweek}</option>`).join("");
     if (!gameweeks.includes(state.gameweek)) {
       state.gameweek = gameweeks.find((gameweek) => gameweek >= state.workspace.currentGW) || gameweeks[0] || 1;
     }
@@ -857,15 +867,7 @@ async function startPremierPlayerLab() {
   globalThis.addEventListener("beforeunload", dispose);
 
   loadSignalSnapshots()
-    .then(async ([copilotLoaded, draftLoaded, probableLoaded]) => {
-      await load();
-      const loaded = [
-        copilotLoaded ? `${state.copilot.players.length} Copilot` : null,
-        draftLoaded ? `${state.draft.players.length} Draft` : null,
-        probableLoaded ? `${state.probable.players.length} señales de alineación` : null,
-      ].filter(Boolean);
-      if (loaded.length) toast(`${loaded.join(" + ")} cargados automáticamente`);
-    })
+    .then(() => load())
     .catch((error) => {
       $("#compareGrid").innerHTML = `<div class="pl-card empty-state"><strong>No se pudo abrir Player Lab</strong>${esc(error.message)}</div>`;
       $("#dataStatus span").textContent = "Error al preparar datos";

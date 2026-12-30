@@ -6,6 +6,8 @@
   <title>Player Lab Premier League · FanTeam Elite Lab</title>
   <meta name="description" content="Compara FanTeam con señales precargadas o importadas de FPL Copilot, Draft Fantasy y alineaciones probables verificadas, simula 10.000 escenarios Monte Carlo y construye una plantilla FanTeam robusta y explicable para GW1.">
   <link rel="stylesheet" href="src/premier-pages.css?v=2">
+  <link rel="stylesheet" href="src/matchday.css?v=1">
+  <meta name="theme-color" content="#103e33">
 </head>
 <body data-page="player-lab">
   <a class="skip-link" href="#mainContent">Saltar al contenido principal</a>
@@ -13,13 +15,13 @@
     <aside class="pl-sidebar">
       <a class="pl-brand" href="index.html#week" aria-label="Volver a FanTeam Elite Lab">
         <span class="pl-brand-mark" aria-hidden="true">FT</span>
-        <span class="pl-brand-copy"><small>Premier intelligence</small><strong>FanTeam <em>Elite</em> Lab</strong></span>
+        <span class="pl-brand-copy"><strong>FanTeam <em>Premier</em></strong></span>
       </a>
       <nav class="pl-nav" aria-label="Herramientas Premier League">
         <span class="pl-nav-label">Laboratorio</span>
-        <a href="index.html#week"><span class="pl-nav-icon" aria-hidden="true">←</span>Centro FanTeam</a>
+        <a href="index.html#week"><span class="pl-nav-icon" aria-hidden="true">←</span>Jornada</a>
         <a href="premier-radar.html"><span class="pl-nav-icon" aria-hidden="true">6W</span>Radar PL</a>
-        <a href="premier-player-lab.html" aria-current="page"><span class="pl-nav-icon" aria-hidden="true">VS</span>Player Lab</a>
+        <a href="premier-player-lab.html" aria-current="page"><span class="pl-nav-icon" aria-hidden="true">VS</span>Comparador</a>
         <a href="index.html#squad"><span class="pl-nav-icon" aria-hidden="true">XI</span>Plantilla</a>
         <a href="index.html#market"><span class="pl-nav-icon" aria-hidden="true">M</span>Mercado</a>
       </nav>
@@ -32,7 +34,7 @@
 
     <div class="pl-main">
       <header class="pl-topbar">
-        <div class="pl-topbar-title"><small>Premier League · 2026/27</small><strong>Player Lab</strong></div>
+        <div class="pl-topbar-title"><small>Premier League &nbsp; / &nbsp; 2026–27</small></div>
         <div class="pl-topbar-actions">
           <span class="pl-status base" id="dataStatus" role="status"><i class="pl-status-dot" aria-hidden="true"></i><span>Preparando datos…</span></span>
           <button class="pl-button" id="refreshLab" type="button">Actualizar</button>
@@ -42,17 +44,24 @@
       <main class="pl-content" id="mainContent" tabindex="-1">
         <section class="pl-hero" aria-labelledby="labTitle">
           <div class="pl-hero-copy">
-            <span class="pl-eyebrow">Player Lab · 2 a 4 jugadores</span>
-            <h1 id="labTitle">Compara perfiles, no solo nombres</h1>
-            <p>Compara de dos a cuatro jugadores por jornada. Las proyecciones precargadas son del 28 de julio de 2026 para la primera jornada. Para comparar otras fechas, importa tus propios archivos. Las alineaciones son probables.</p>
-            <div class="pl-hero-actions">
-              <button class="pl-button primary" id="copyLabLink" type="button">Copiar comparación</button>
-              <a class="pl-button" href="premier-radar.html">Abrir Radar PL</a>
-            </div>
+            <h1 id="labTitle">Comparar jugadores</h1>
+            <p>Elige hasta cuatro futbolistas. Las proyecciones son estimaciones, no resultados.</p>
+          </div>
+          <div class="pl-hero-actions">
+            <label class="sr-only" for="labGw">Jornada inicial</label>
+            <select class="pl-select" id="labGw"></select>
+            <button class="pl-button primary" id="copyLabLink" type="button">Copiar enlace</button>
           </div>
         </section>
 
-        <section class="pl-card pl-toolbar" aria-label="Buscar jugadores">
+        <nav class="md-switch" id="views" aria-label="Vistas de proyección">
+          <button type="button" data-view="duel" aria-pressed="true">Cara a cara</button>
+          <button type="button" data-view="tables" aria-pressed="false">Tablas</button>
+          <button type="button" data-view="team" aria-pressed="false">Once J1</button>
+          <button type="button" data-view="sources" aria-pressed="false">Fuentes</button>
+        </nav>
+        <div id="tableFilters"></div>
+        <section class="pl-card pl-toolbar" id="filters" aria-label="Buscar jugadores">
           <div class="pl-field grow">
             <label for="labSearch">Jugador o club</label>
             <input class="pl-input" id="labSearch" type="search" autocomplete="off" placeholder="Haaland, Arsenal, MCI…">
@@ -60,29 +69,29 @@
           <div class="pl-field">
             <label for="labPosition">Posición</label>
             <select class="pl-select" id="labPosition">
-              <option value="">Todas</option><option value="GK">GK</option><option value="DEF">DEF</option><option value="MID">MID</option><option value="FWD">FWD</option>
+              <option value="">Todas</option><option value="GK">Porteros</option><option value="DEF">Defensas</option><option value="MID">Medios</option><option value="FWD">Delanteros</option>
             </select>
           </div>
           <div class="pl-field">
-            <label for="labMaxPrice">Precio FanTeam máximo</label>
+            <label for="labMaxPrice">Precio máximo</label>
             <select class="pl-select" id="labMaxPrice">
               <option value="30">Sin límite</option><option value="5">5.0M</option><option value="6">6.0M</option><option value="7.5">7.5M</option><option value="9">9.0M</option><option value="10.5">10.5M</option>
             </select>
           </div>
           <div class="pl-field">
-            <label for="labSort">Priorizar</label>
+            <label for="labSort">Orden</label>
             <select class="pl-select" id="labSort">
-              <option value="h6">Proyección 6GW</option><option value="value">Valor 6GW/M</option><option value="gw">Próxima GW</option><option value="confidence">Confianza</option><option value="price">Precio</option>
+              <option value="gw">Puntos · una jornada</option><option value="h3">Puntos · tres jornadas</option><option value="h6">Puntos · seis jornadas</option><option value="value">Puntos por millón · seis jornadas</option><option value="confidence">Confianza</option><option value="price">Precio</option>
             </select>
           </div>
         </section>
 
-        <section class="model-compare" aria-labelledby="modelCompareTitle">
+        <section class="model-compare" aria-label="Modelos y fuentes" hidden>
+          <div id="sourcePanels" hidden>
           <div class="model-compare-heading">
             <div>
-              <span class="pl-eyebrow">Comparación de fuentes · filtros compartidos</span>
-              <h2 id="modelCompareTitle">FanTeam Projection · señales externas · Consenso GW1</h2>
-              <p class="pl-note">Las tablas comparten búsqueda, posición y precio FanTeam máximo. Copilot, Draft y alineaciones ya vienen precargados; una importación manual tiene prioridad. La alineación probable solo informa y modula riesgo, y el consenso permanece fijado en GW1.</p>
+              <h2 id="modelCompareTitle">Datos del comparador</h2>
+              <p class="pl-note">Los archivos de ejemplo son del 28 de julio de 2026. Para usar otras fechas importa tus archivos. Solo se guardan en este navegador. Las alineaciones no están confirmadas.</p>
             </div>
             <div class="copilot-import-actions">
               <input class="sr-only" id="copilotFile" type="file" accept=".json,.csv,application/json,text/csv" tabindex="-1" aria-label="Archivo autorizado de FPL Copilot en formato JSON o CSV">
@@ -128,7 +137,8 @@
             </div>
           </div>
 
-          <div class="model-tables">
+          </div>
+          <div class="model-tables" hidden>
             <article class="pl-card model-table-card" aria-labelledby="ownModelTitle">
               <div class="pl-card-head"><div><small>Modelo del proyecto · scoring FanTeam</small><h3 id="ownModelTitle">FanTeam Projection</h3></div><span class="pl-chip info" id="ownModelCount">0</span></div>
               <div class="model-table-scroll" role="region" tabindex="0" aria-labelledby="ownModelTitle" aria-label="Tabla FanTeam desplazable horizontal y verticalmente">
@@ -164,7 +174,7 @@
           </div>
           <p class="copilot-usage-note"><strong>Datos y privacidad:</strong> esta web carga snapshots derivados y normalizados de los tres archivos ya proporcionados; no publica los CSV crudos ni consulta o raspa automáticamente Copilot, Draft o Fantasy Football Pundit. Si importas un archivo autorizado, queda en este navegador y tiene prioridad. Todos los precios, posiciones, presupuesto, medias de proyección y scoring decisivo son FanTeam; Copilot y Draft solo aportan percentiles externos. La alineación probable es una señal GW1 separada: “probable” no da bonus ni equivale a confirmado; “alternative” solo reduce 0,35 el orden del XI y añade incertidumbre Monte Carlo, sin mover la media.</p>
 
-          <section class="pl-card consensus-builder" aria-labelledby="consensusSquadTitle">
+          <section class="pl-card consensus-builder" aria-labelledby="consensusSquadTitle" hidden>
             <div class="pl-card-head consensus-builder-head">
               <div><small>Precios, reglas y scoring FanTeam</small><h3 id="consensusSquadTitle">Plantilla Consenso GW1</h3></div>
               <span class="pl-chip info" id="consensusSquadStatus">Preparando…</span>
@@ -174,25 +184,31 @@
         </section>
 
         <section class="lab-layout">
-          <div>
+          <div id="duel">
+            <button type="button" class="md-jump" id="toFinder">Buscar y añadir jugadores</button>
             <div class="compare-header">
-              <div><h2>Comparación activa</h2><span class="pl-note" id="compareHint">Elige entre 2 y 4 jugadores.</span></div>
-              <div class="compare-actions">
-                <label class="sr-only" for="labGw">Jornada inicial</label>
-                <select class="pl-select" id="labGw"></select>
-                <button class="pl-button danger" id="clearComparison" type="button">Limpiar</button>
+              <div class="md-range" aria-label="Métrica de comparación" role="group">
+                <button type="button" data-range="gw" aria-pressed="true">1 jornada</button>
+                <button type="button" data-range="h3" aria-pressed="false">3 jornadas</button>
+                <button type="button" data-range="h6" aria-pressed="false">6 jornadas</button>
+                <button type="button" data-range="value" aria-pressed="false">Pts / M</button>
               </div>
+              <button class="pl-button compact" id="clearComparison" type="button">Limpiar</button>
             </div>
+            <span class="sr-only" id="compareHint"></span>
             <div class="compare-grid" id="compareGrid" aria-live="polite"><div class="pl-card empty-state"><strong>Preparando comparador</strong>Cargando catálogo y proyecciones.</div></div>
+            <div id="scoreboard" aria-live="polite"></div>
+            <p class="md-note">Modelo FanTeam · Las señales externas de muestra son del 28 jul 2026 (J1). Consulta <button type="button" id="showSources">las fuentes</button> antes de decidir.</p>
           </div>
-
-          <aside class="lab-side-stack" aria-label="Explorador y shortlist">
+          <aside class="lab-side-stack" aria-label="Buscador y favoritos" id="finder">
             <section class="pl-card">
-              <div class="pl-card-head"><h2>Resultados</h2><span class="pl-chip info" id="resultCount">0</span></div>
+              <div class="pl-card-head"><h2>Buscar jugadores</h2><span class="pl-chip info" id="resultCount" aria-live="polite">0</span></div>
+              <div id="playerFilters"></div>
+              <div class="md-tools"><small id="orderLabel"></small><button type="button" id="resetFilters">Restablecer</button></div>
               <div class="search-results" id="searchResults"><div class="empty-state">Escribe un nombre o filtra por posición.</div></div>
             </section>
             <section class="pl-card">
-              <div class="pl-card-head"><h2>Mi shortlist</h2><span class="pl-chip info" id="shortlistCount">0</span></div>
+              <div class="pl-card-head"><h2>Mis favoritos</h2><span class="pl-chip info" id="shortlistCount">0</span></div>
               <div class="pl-card-body shortlist-list" id="shortlistList"><div class="pl-note">Guarda candidatos para volver a ellos en este navegador.</div></div>
             </section>
             <section class="pl-card">
@@ -203,7 +219,7 @@
         </section>
 
         <section class="method-grid" aria-label="Cómo leer Player Lab">
-          <article class="pl-card method-card"><span>01 · PROYECCIÓN</span><h3>Mismo motor que el planificador</h3><p>GW, 3GW y 6GW reutilizan el modelo de precio, rol, confianza y dificultad del proyecto principal; no son puntos garantizados.</p></article>
+          <article class="pl-card method-card"><span>01 · PROYECCIÓN</span><h3>Puntos estimados</h3><p>El cálculo utiliza el rol, la confianza y la dificultad del rival. En los periodos de tres y seis jornadas, las fechas cercanas pesan más.</p></article>
           <article class="pl-card method-card"><span>02 · REFERENCIA</span><h3>FPL como señal externa</h3><p>PPG, xG/90, selección y fichajes son referencias públicas FPL. Se muestran como contexto y no sustituyen precio ni scoring FanTeam.</p></article>
           <article class="pl-card method-card"><span>03 · FRESCURA</span><h3>Origen visible</h3><p>Cada tarjeta indica si el precio es base, guardado o importado. Si falla la red, la página usa la última caché o un catálogo mínimo.</p></article>
         </section>
@@ -219,6 +235,6 @@
   <script src="src/probable-lineups-import.js"></script>
   <script src="src/premier-consensus.js?v=2"></script>
   <script src="src/premier-monte-carlo.js?v=2"></script>
-  <script type="module" src="src/premier-player-lab.js?v=6"></script>
+  <script type="module" src="src/premier-player-lab.js?v=7"></script>
 </body>
 </html>
