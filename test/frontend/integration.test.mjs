@@ -11,6 +11,13 @@ const fallbackPlan = api.optimizeWildcard();
 
 after(() => harness.close());
 
+// Estas pruebas simulan jornadas de agosto y septiembre, aunque se ejecuten meses después.
+function atFixtureTime(t, iso) {
+  const timestamp = Date.parse(iso);
+  t.mock.method(dom.window.Date, "now", () => timestamp);
+  return timestamp;
+}
+
 function workerReturning(data, capture = {}) {
   return class FakeWorker {
     constructor(url, options) {
@@ -142,7 +149,8 @@ test("cancela y termina un Worker obsoleto al invalidar el plan", async () => {
   assert.equal(capture.terminated, true);
 });
 
-test("integra deadlines oficiales, conserva el fallback y nunca retrocede la jornada", () => {
+test("integra deadlines oficiales, conserva el fallback y nunca retrocede la jornada", (t) => {
+  atFixtureTime(t, "2026-09-18T15:00:00Z");
   const deadlines = api.prepareDeadlineState([
     { gameweek: 1, kickoff: "2026-08-21T19:00:00Z" },
     { gameweek: 1, kickoff: "2026-08-21T17:30:00Z" },
@@ -358,8 +366,8 @@ test("syncData corta solicitudes colgadas y conserva la temporada", async () => 
   assert.match(dom.window.document.querySelector("#syncMessage").textContent, /Se conserva/);
 });
 
-test("caché fresca declarada nunca consume la migración automática", () => {
-  const now = Date.now();
+test("caché fresca declarada nunca consume la migración automática", (t) => {
+  const now = atFixtureTime(t, "2026-08-20T12:00:00Z");
   api.setState({
     ...api.state,
     gw: 1,
@@ -402,17 +410,20 @@ test("caché fresca declarada nunca consume la migración automática", () => {
   assert.equal(api.sync.fromCache, true);
 });
 
-test("API-Football stale no aplica confidence, minutes ni status caducados", () => {
+test("API-Football stale no aplica confidence, minutes ni status caducados", (t) => {
+  const now = atFixtureTime(t, "2026-08-20T12:00:00Z");
   const selected = api.byId(api.state.squad[0]);
   api.setState({
     ...api.state,
+    gw: 1,
+    seasonComplete: false,
     autoDraft: { ...api.state.autoDraft, enabled: false },
   });
   const before = Array.from(api.state.squad);
   const payload = {
     ok: true,
-    updatedAt: new Date().toISOString(),
-    freshUntil: new Date(Date.now() + 60_000).toISOString(),
+    updatedAt: new Date(now).toISOString(),
+    freshUntil: new Date(now + 60_000).toISOString(),
     currentGW: 1,
     players: [{
       id: selected.id,
@@ -478,8 +489,8 @@ test("sincronizaciones concurrentes aplican solo la solicitud más reciente", as
 
 
 
-test("modo sombra registra una recomendación fresca sin alterar plantilla ni decisión", () => {
-  const now = Date.now();
+test("modo sombra registra una recomendación fresca sin alterar plantilla ni decisión", (t) => {
+  const now = atFixtureTime(t, "2026-08-26T12:00:00Z");
   api.setState({
     ...api.state,
     gw: 2,
@@ -524,8 +535,8 @@ test("modo sombra registra una recomendación fresca sin alterar plantilla ni de
   assert.equal(["save", "transfer"].includes(entry.recommendation.type), true);
 });
 
-test("modo sombra ignora caché y respeta desactivación explícita", () => {
-  const now = Date.now();
+test("modo sombra ignora caché y respeta desactivación explícita", (t) => {
+  const now = atFixtureTime(t, "2026-08-26T12:00:00Z");
   api.setState({
     ...api.state,
     gw: 2,
