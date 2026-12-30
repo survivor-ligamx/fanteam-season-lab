@@ -3,6 +3,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createFrontendHarness } from "./harness.mjs";
 
+const { ids: expectedIds } = JSON.parse(await readFile(
+  new URL("./fixtures/catalog-2026-08.json", import.meta.url), "utf8",
+));
+
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const loadBackupFixture = async (version) => JSON.parse(
   await readFile(new URL(`./fixtures/backup-v${version}.json`, import.meta.url), "utf8"),
@@ -35,7 +39,7 @@ async function setup(t) {
 test("carga el dominio real sin ejecutar sincronización ni render inicial", async (t) => {
   const { api, dom } = await setup(t);
 
-  assert.equal(api.players.length, 580);
+  assert.equal(api.players.length, expectedIds.length);
   assert.equal(api.initial.length, 15);
   assert.equal(api.state.squad.length, 15);
   assert.equal(dom.window.FanTeamSeasonBackup.VERSION, 5);
@@ -89,7 +93,7 @@ test("catálogo mantiene identidad, clubes y campos estructurales válidos", asy
     api.dataPreparePlayerUpdates([{ name: "Rodri Rodri", club: "MCI", confidence: 5 }]).updates[0]?.id,
     renamed.id,
   );
-  assert.equal(ids.size, 580);
+  assert.deepEqual([...ids].sort((a, b) => a - b), expectedIds);
 });
 
 test("renderiza la jornada y las vistas principales con el estado inicial", async (t) => {

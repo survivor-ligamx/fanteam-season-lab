@@ -749,6 +749,10 @@ async function startPremierPlayerLab() {
       : source === "cache"
         ? `Caché · ${Data.formatFreshness(state.workspace.updatedAt)}`
         : "Modo base · sin datos remotos";
+    if (state.workspace.catalogSource === "fallback") {
+      element.className = "pl-status base";
+      label.textContent = `Catálogo de respaldo · ${state.players.length} jugadores`;
+    }
     element.title = [state.workspace.remoteError, state.workspace.catalogError].filter(Boolean).join(" · ");
   }
 
@@ -778,7 +782,7 @@ async function startPremierPlayerLab() {
       state.byId = new Map(state.players.map((player) => [Number(player.id), player]));
       const params = new URLSearchParams(location.search);
       const requestedGW = Number(params.get("gw"));
-      state.gameweek = Number.isInteger(requestedGW) ? requestedGW : state.workspace.currentGW;
+      state.gameweek = Number.isInteger(requestedGW) && requestedGW >= 1 && requestedGW <= Data.MAX_GAMEWEEK ? requestedGW : state.workspace.currentGW;
       rebuildProbableMatches();
       createProjectionModel();
       rebuildCopilotMatches();

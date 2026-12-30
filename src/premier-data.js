@@ -197,7 +197,7 @@
 
   function parseEmbeddedCatalog(source) {
     if (typeof source !== "string" || source.length < 1000) {
-      throw new Error("El documento principal no contiene un catálogo legible.");
+      throw new Error("El archivo de datos no contiene un catálogo legible.");
     }
     const playersMarker = "const PLAYERS=";
     const fixturesMarker = ";const FIXTURES=";
@@ -238,7 +238,7 @@
     catalogPromise = (async () => {
       try {
         if (global.location?.protocol === "file:") throw new Error("modo archivo local");
-        const url = new URL("index.html", document.baseURI);
+        const url = new URL("src/app/data.js", document.baseURI);
         const response = await fetchWithTimeout(url, {
           cache: force ? "reload" : "default",
           credentials: "same-origin",

@@ -60,8 +60,8 @@ test("integra el Web Worker de Wildcard y revalida su resultado con el dominio a
   assert.equal(api.clubValid(result.plan.ids), true);
   assert.match(capture.url, /\/src\/fanteam-wildcard-worker\.js$/);
   assert.equal(capture.options.name, "fanteam-wildcard");
-  assert.equal(capture.payload.players.length, 580);
-  assert.equal(capture.payload.scores.length, 580);
+  assert.equal(capture.payload.players.length, api.players.length);
+  assert.equal(capture.payload.scores.length, api.players.length);
   assert.equal(capture.terminated, true);
 });
 
@@ -203,7 +203,7 @@ test("avanza estado, cálculos y UI de forma atómica al cruzar un deadline", ()
     assert.equal(api.state.history.length, 1);
     assert.equal(api.state.decision, null);
     assert.equal(dom.window.document.querySelector("#sideGW").textContent, "GW2");
-    assert.equal(api.wildcardWorkerPayload().scores.length, 580);
+    assert.equal(api.wildcardWorkerPayload().scores.length, api.players.length);
   } finally {
     dom.window.Date.now = originalNow;
   }

@@ -6,7 +6,11 @@ const catalogSources = ["index.html", "src/app.js", "src/app/data.js"]
 const source = catalogSources.join("\n");
 const match = source.match(/const PLAYERS\s*=\s*(\[[\s\S]*?\]);const FIXTURES/);
 if (!match) throw new Error("PLAYERS catalog not found in frontend sources");
-const players = Function(`return (${match[1]})`)();
+const players = JSON.parse(match[1]);
+const { ids: expectedIds } = JSON.parse(fs.readFileSync(
+  new URL("../test/frontend/fixtures/catalog-2026-08.json", import.meta.url), "utf8",
+));
+const expected = new Set(expectedIds);
 const allowedClubs = new Set(["ARS", "AVL", "BHA", "BOU", "BRE", "CHE", "CRY", "CVC", "EVE", "FUL", "HUL", "IPS", "LEE", "LIV", "MCI", "MUN", "NEW", "NFO", "SUN", "TOT"]);
 const allowedPositions = new Set(["GK", "DEF", "MID", "FWD"]);
 const ids = new Set();
@@ -24,7 +28,9 @@ for (const player of players) {
   if (!Number.isFinite(player.price) || player.price <= 0) failures.push(`invalid price ${player.id}`);
   if (typeof player.name !== "string" || !player.name.trim()) failures.push(`empty name ${player.id}`);
 }
-if (players.length !== 580) failures.push(`expected 580 players, got ${players.length}`);
+if (expected.size !== expectedIds.length) failures.push("duplicate id in reference catalog");
+for (const id of expected) if (!ids.has(id)) failures.push(`missing id ${id}`);
+for (const id of ids) if (!expected.has(id)) failures.push(`unexpected id ${id}`);
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);

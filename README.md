@@ -1,8 +1,29 @@
 # FanTeam Season Lab
 
-Laboratorio de decisiones para el **juego de temporada de FanTeam** (Premier League 2026/27). Modela las reglas oficiales —580 jugadores, presupuesto 100M, cupos 2 GK · 5 DEF · 5 MID · 3 FWD, máximo 3 por club, 38 jornadas, wildcards— y convierte datos en vivo en recomendaciones concretas: a quién comprar, a quién vender, quién es capitán y cuándo activar la Wildcard.
+¿Cómo cambia la comparación entre dos delanteros cuando miras una jornada o las seis siguientes? Este planificador para la Premier League 2026/27 permite comparar jugadores, simular cambios y revisar después cuánto se desviaron las proyecciones de los puntos reales.
 
-**Producción:** https://survivor-ligamx.github.io/fanteam-season-lab/
+**[Comparar a Haaland y Watkins](https://survivor-ligamx.github.io/fanteam-season-lab/premier-player-lab.html?players=4700673,4700834&gw=1)** · [Abrir el planificador](https://survivor-ligamx.github.io/fanteam-season-lab/) · [Pruebas de la interfaz](https://github.com/survivor-ligamx/fanteam-season-lab/actions/workflows/test.yml)
+
+El ejemplo abre la jornada 1. Las proyecciones externas incluidas se prepararon el 28 de julio de 2026. Sirven para explorar el modelo. Si quieres analizar otra jornada, carga archivos actualizados y comprueba las fechas de las fuentes.
+
+## ¿Qué pasa si faltan jugadores?
+
+Player Lab podía abrir con normalidad y mostrar apenas 31 jugadores. El catálogo había pasado de `index.html` a [src/app/data.js](src/app/data.js), pero el comparador todavía leía la portada. Ahora lee el archivo de datos y avisa cuando usa el catálogo de respaldo.
+
+La [prueba de navegador](test/e2e/premier.spec.mjs) busca a Reiss Nelson, ausente del respaldo. También simula un error de carga y comprueba que el aviso desaparece al recuperar el catálogo.
+
+El [corte de agosto](https://github.com/survivor-ligamx/fanteam-season-lab/commit/f30be80a02fb91d6b7cee8411d5f454b20e1236f) añadió 29 jugadores a los 580 anteriores. El [validador](scripts/validate-catalog.mjs) compara los identificadores con una [referencia de 609 jugadores](test/frontend/fixtures/catalog-2026-08.json). Si falta un jugador y entra otro, la cantidad sigue siendo la misma, pero la comprobación indica qué dos identificadores cambiaron.
+
+```sh
+node scripts/validate-catalog.mjs
+node --test test/frontend/premier-catalog.test.mjs
+```
+
+Para actualizar la referencia, revisa las altas y bajas respecto a la exportación de FanTeam, registra el origen y conserva los identificadores ordenados. No la regeneres automáticamente en cada prueba.
+
+## Planificador
+
+El presupuesto inicial es de 100 M para 15 jugadores, con dos porteros, cinco defensas, cinco medios y tres delanteros. Se admiten hasta tres por club.
 
 > **Alcance de la plantilla:** la app es un planificador independiente. La plantilla mostrada es un borrador/recomendación guardado en este navegador; no inicia sesión, no envía cambios ni modifica una cuenta de FanTeam. Mientras GW1 siga abierta y la función esté activa, el borrador se revisa al abrir la web y cada 15 minutos: solo una sincronización fresca de API-Football/FPL puede reconstruirlo por lesiones o bajas confirmadas, o por una mejora relevante calculada con datos FPL. Las alineaciones publicadas después del cierre y GNews generan alertas, pero nunca cambian jugadores por sí solas. Cada actualización queda auditada en el estado local y se puede pausar. Cuando esté listo, debes copiar y confirmar manualmente en FanTeam los 15 jugadores, banca, capitán y vice.
 
@@ -22,7 +43,7 @@ Laboratorio de decisiones para el **juego de temporada de FanTeam** (Premier Lea
                                         └─────────────────────────────────┘
 ```
 
-- **`index.html`** — app estática sin build: contiene los datos de 580 jugadores, calendario, adaptadores del modelo, optimizadores y las 10 pestañas de la UI en español.
+- **`index.html`** — interfaz del planificador. Los jugadores y el calendario están en **`src/app/data.js`**.
 - **`src/season-storage.js`** — adaptador clásico para persistir estado, endpoint y caché con fallback en memoria cuando `localStorage` no está disponible.
 - **`src/fanteam-scoring.js`** — motor puro FanTeam v1 para validar estadísticas, normalizarlas y calcular puntos por posición.
 - **`src/fanteam-import.js`** — núcleo puro y namespaced para parsear CSV/JSON, emparejar jugadores y preparar actualizaciones de precios y resultados.
@@ -103,7 +124,7 @@ El motor aplica aparición y 60+ minutos, valores de gol/tiro a puerta por posic
 
 ## Calibración con puntos reales
 
-Al confirmar una jornada, la app congela el XI, capitán, vice, transferencias y proyección individual de los 580 jugadores. En **Historial** puedes descargar una plantilla e importar puntos oficiales o estadísticas de jornadas ya confirmadas. El formato directo usa `gw,id,name,club,points,minutes,played`; el formato calculado usa las columnas del motor de scoring. En JSON/CSV, `delete: true` elimina un resultado previamente cargado.
+Al confirmar una jornada, la app congela el XI, capitán, vice, transferencias y proyección individual de todos los jugadores. En **Historial** puedes descargar una plantilla e importar puntos oficiales o estadísticas de jornadas ya confirmadas. El formato directo usa `gw,id,name,club,points,minutes,played`; el formato calculado usa las columnas del motor de scoring. En JSON/CSV, `delete: true` elimina un resultado previamente cargado.
 
 La evaluación calcula:
 
@@ -118,7 +139,7 @@ Los marcadores del Worker no incluyen todas las acciones necesarias. Por eso los
 
 Tu temporada (plantilla, historial, jornada, wildcards, saldo, precios, pronósticos congelados y puntos reales) vive en `localStorage`. `FanTeamState` normaliza ese estado de forma pura y devuelve por separado los precios base/actuales; un adaptador mínimo de `index.html` los aplica al catálogo mutable antes de persistir o renderizar. En **Plantilla → Controles** puedes **exportar un JSON v5** de respaldo e **importarlo** en cualquier navegador/dispositivo. Los respaldos v1/v2/v3/v4 siguen siendo compatibles mediante migración automática.
 
-En **Mercado y precios** puedes descargar una plantilla JSON con los 580 jugadores y volver a importarla actualizada. También se acepta CSV con encabezados `id,name,club,price`; el ID tiene prioridad y el fallback nombre+club solo se aplica cuando la coincidencia es única.
+En **Mercado y precios** puedes descargar una plantilla JSON con todos los jugadores y volver a importarla actualizada. También se acepta CSV con encabezados `id,name,club,price`; el ID tiene prioridad y el fallback nombre+club solo se aplica cuando la coincidencia es única.
 
 ## Desarrollo y deploy
 
