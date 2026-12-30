@@ -53,6 +53,7 @@ test("funciona en un contexto móvil aislado aunque localStorage esté denegado"
     if (message.type() === "error") errors.push(message.text());
   });
 
+  await page.clock.setFixedTime(new Date(workerPayload.updatedAt));
   await page.goto("/");
 
   await expect(page).toHaveTitle("FanTeam Intelligence 2026/27");
@@ -67,6 +68,8 @@ test("dos pestañas convergen al último estado, ignoran eventos viejos y propag
   await routeWorker(context);
   const first = await context.newPage();
   const second = await context.newPage();
+  // El reloj de Playwright se comparte entre las pestañas del mismo contexto.
+  await first.clock.setFixedTime(new Date(workerPayload.updatedAt));
   await first.goto("/");
   await second.goto("/");
   await expectAppReady(first);
@@ -115,6 +118,8 @@ test("ignora eventos de almacenamiento corruptos y conserva la temporada visible
   await routeWorker(context);
   const first = await context.newPage();
   const second = await context.newPage();
+  // El reloj de Playwright se comparte entre las pestañas del mismo contexto.
+  await first.clock.setFixedTime(new Date(workerPayload.updatedAt));
   await first.goto("/");
   await second.goto("/");
   await expectAppReady(first);

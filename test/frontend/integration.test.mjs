@@ -617,9 +617,9 @@ test("timeout también cubre un body JSON que nunca termina", async () => {
   assert.match(result.error, /tiempo límite/);
 });
 
-test("modo sombra rechaza payload news-only y limpia disponibilidad heredada", () => {
+test("modo sombra rechaza payload news-only y limpia disponibilidad heredada", (t) => {
   const selected = api.byId(api.state.squad[0]);
-  const now = Date.now();
+  const now = atFixtureTime(t, "2026-08-26T12:00:00Z");
   api.setState({
     ...api.state,
     gw: 2,
