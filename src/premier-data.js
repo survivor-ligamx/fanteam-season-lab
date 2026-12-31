@@ -219,6 +219,15 @@
     if (!Array.isArray(players) || players.length < 20 || !fixtures || typeof fixtures !== "object") {
       throw new Error("El catálogo compartido tiene una forma inválida.");
     }
+    // El comparador indexa por ID. Un duplicado ocultaría a otro jugador.
+    const ids = new Set();
+    for (const player of players) {
+      const id = player?.id;
+      if (!Number.isSafeInteger(id) || id <= 0 || ids.has(id)) {
+        throw new Error("El catálogo contiene un identificador de jugador inválido o repetido.");
+      }
+      ids.add(id);
+    }
     return { players, fixtures };
   }
 

@@ -56,3 +56,16 @@ test("el validador detecta una sustitución aunque el total sea idéntico", (t) 
   assert.match(result.stderr, new RegExp(`missing id ${original}`));
   assert.match(result.stderr, /unexpected id 99999999/);
 });
+
+test("una fila duplicada activa el respaldo hasta recuperar los identificadores únicos", async () => {
+  const invalid = data.replace(`"id":${ids[0]},`, `"id":${ids[1]},`);
+  assert.notEqual(invalid, data);
+  let attempts = 0;
+  const api = browser(async () => new Response(++attempts === 1 ? invalid : data));
+  const partial = await api.loadCatalog();
+  assert.equal(partial.source, "fallback");
+  assert.match(partial.error, /identificador/i);
+  const complete = await api.loadCatalog({ force: true });
+  assert.equal(complete.source, "catalog");
+  assert.deepEqual(Array.from(complete.players, p => p.id).sort((a, b) => a - b), ids);
+});
